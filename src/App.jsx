@@ -1,4 +1,5 @@
 import { BrowserRouter, Switch, Route } from 'react-router-dom'
+import { useTheme } from './hooks/useTheme'
 // pages
 import Home from "./pages/home/Home"
 import Create from "./pages/create/Create"
@@ -8,12 +9,15 @@ import Search from "./pages/search/Search"
 import Navbar from './components/Navbar'
 // style
 import './App.css'
+import ThemeSelector from './components/ThemeSelector'
 
 function App() {
+  const {mode} = useTheme()
   return (
-    <div className='App'>
+    <div className={`App ${mode}`}>
       <BrowserRouter>
         <Navbar />
+        <ThemeSelector />
         <Switch>
           <Route exact path="/">
             <Home />

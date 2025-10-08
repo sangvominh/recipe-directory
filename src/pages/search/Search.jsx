@@ -10,7 +10,6 @@ export default function Search() {
 
   const url = "http://localhost:3000/recipes?q=" + query;
   const { data: recipe, isPending, error } = useFetch(url);
-  console.log(recipe);
 
   return (
     <div>
