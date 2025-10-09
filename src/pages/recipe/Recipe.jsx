@@ -1,16 +1,40 @@
 import { useParams, useHistory } from "react-router-dom";
-import { useFetch } from "../../hooks/useFetch";
-import { useEffect } from "react";
-import { useTheme } from "../../hooks/useTheme"
-// styles
+import { useEffect, useState } from "react";
+import { useTheme } from "../../hooks/useTheme";
+import { projectFirestore } from "../../firebase/config";
 import "./Recipe.css";
 
 export default function Recipe() {
   const { id } = useParams();
-  const url = "http://localhost:3000/recipes/" + id;
-  const { data: recipe, isPending, error } = useFetch(url);
   const history = useHistory();
-  const {mode} = useTheme()
+  const { mode } = useTheme();
+
+  const [recipe, setRecipe] = useState(null);
+  const [isPending, setIsPending] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    setIsPending(true);
+
+    projectFirestore
+      .collection("recipes")
+      .doc(id)
+      .onSnapshot(
+        (doc) => {
+          if (doc.exists) {
+            setRecipe({ id: doc.id, ...doc.data() });
+            setIsPending(false);
+          } else {
+            setError("recipe not found");
+            setIsPending(false);
+          }
+        },
+        (err) => {
+          setError(err.message);
+          setIsPending(false);
+        }
+      );
+  }, []);
 
   useEffect(() => {
     if (error) {
@@ -19,6 +43,12 @@ export default function Recipe() {
       }, 2000);
     }
   }, [error, history]);
+
+  const handleClick = () => {
+    projectFirestore.collection("recipes").doc(id).update({
+      title: "title differently",
+    });
+  };
 
   return (
     <div className={`recipe ${mode}`}>
@@ -30,10 +60,11 @@ export default function Recipe() {
           <p>Takes {recipe.cookingTime} to cook.</p>
           <ul>
             {recipe.ingredients.map((ing) => (
-              <li key={ing}>ing</li>
+              <li key={ing}>{ing}</li>
             ))}
           </ul>
           <p className="method">{recipe.method}</p>
+          <button onClick={handleClick}>Update title</button>
         </>
       )}
     </div>

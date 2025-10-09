@@ -1,8 +1,7 @@
-import { useState, useRef, useEffect } from "react";
-import { useHistory } from "react-router-dom"
-// styles
+import { useState, useRef } from "react";
+import { useHistory } from "react-router-dom";
+import { projectFirestore } from "../../firebase/config";
 import "./Create.css";
-import { useFetch } from "../../hooks/useFetch";
 
 export default function Create() {
   const [title, setTitle] = useState("");
@@ -11,24 +10,24 @@ export default function Create() {
   const [method, setMethod] = useState("");
   const [cookingTime, setCookingTime] = useState("");
   const ingredientInput = useRef(null);
-  const { postData, data } = useFetch("http://localhost:3000/recipes", "POST");
-  const history = useHistory()
+  const history = useHistory();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    postData({ title, ingredients, method, cookingTime: cookingTime + " minutes" });
+    const doc = { title, ingredients, method, cookingTime: cookingTime + " minutes" };
+
+    try {
+      await projectFirestore.collection("recipes").add(doc);
+      history.push("/");
+    } catch (error) {
+      console.log(error);
+    }
+
     resetForm();
   };
 
-  useEffect(() => {
-    if(data) {
-      history.push("/")
-    }
-  }, [data, history])
-
   const handleAddIngredient = (e) => {
     e.preventDefault();
-    console.log(NewIngredient);
     const ing = NewIngredient.trim();
     if (ingredients && !ingredients.includes(ing)) {
       setIngredients((prev) => [...prev, NewIngredient]);
