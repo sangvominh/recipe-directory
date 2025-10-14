@@ -1,5 +1,5 @@
+import { useNavigate } from "react-router-dom";
 import { useState, useRef } from "react";
-import { useHistory } from "react-router-dom";
 import { projectFirestore } from "../../firebase/config";
 import "./Create.css";
 
@@ -10,7 +10,7 @@ export default function Create() {
   const [method, setMethod] = useState("");
   const [cookingTime, setCookingTime] = useState("");
   const ingredientInput = useRef(null);
-  const history = useHistory();
+  const Navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -18,7 +18,7 @@ export default function Create() {
 
     try {
       await projectFirestore.collection("recipes").add(doc);
-      history.push("/");
+      Navigate("/");
     } catch (error) {
       console.log(error);
     }

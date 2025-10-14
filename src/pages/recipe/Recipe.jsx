@@ -1,4 +1,4 @@
-import { useParams, useHistory } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useTheme } from "../../hooks/useTheme";
 import { projectFirestore } from "../../firebase/config";
@@ -6,8 +6,8 @@ import "./Recipe.css";
 
 export default function Recipe() {
   const { id } = useParams();
-  const history = useHistory();
   const { mode } = useTheme();
+  const Navigate = useNavigate();
 
   const [recipe, setRecipe] = useState(null);
   const [isPending, setIsPending] = useState(false);
@@ -34,15 +34,15 @@ export default function Recipe() {
           setIsPending(false);
         }
       );
-  }, []);
+  }, [id]);
 
   useEffect(() => {
     if (error) {
       setTimeout(() => {
-        history.push("/");
+        Navigate("/");
       }, 2000);
     }
-  }, [error, history]);
+  }, [error, Navigate]);
 
   const handleClick = () => {
     projectFirestore.collection("recipes").doc(id).update({
